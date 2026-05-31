@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: TOEFL Preparation Course Session 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Futuristic & Academic Theme Adjustments */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+        }
+
+        /* White Calendar Icon */
+        .calendar-white::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #60a5fa; 
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        
+        .radio-custom:checked + label {
+            background-color: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+        }
+
+        .correct-answer {
+            background-color: rgba(34, 197, 94, 0.2) !important;
+            border-color: #22c55e !important;
+            color: #4ade80 !important;
+        }
+
+        .incorrect-answer {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: #f87171 !important;
+        }
+        
+        .missed-correct {
+            border: 2px dashed #22c55e !important;
+        }
+
+        /* Hide elements dynamically */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Background Decorative Elements -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-900/20 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-purple-900/20 blur-[120px]"></div>
+    </div>
+
+    <!-- Header & Progress -->
+    <header class="glass-card sticky top-0 z-50 w-full border-b border-slate-700/50">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <h1 class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-500">
+                        Mr. Rocha’s English Class
+                    </h1>
+                    <p class="text-sm text-slate-400 font-semibold tracking-wide">TOEFL PREPARATION COURSE: SESSION 3</p>
+                </div>
+                
+                <div id="user-info-bar" class="flex items-center gap-4 hidden">
+                    <span id="display-name" class="text-sm font-medium text-cyan-300"></span>
+                    <span id="display-date" class="text-sm font-medium text-slate-400"></span>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div id="progress-container" class="w-full bg-slate-800 rounded-full h-2 mt-4 hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all duration-500 neon-glow" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
+        <div id="app-container" class="w-full">
+            <!-- Dynamic content will be injected here -->
+        </div>
+    </main>
+
+    <!-- Footer Controls -->
+    <footer id="controls-footer" class="glass-card sticky bottom-0 z-40 w-full border-t border-slate-700/50 hidden">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <button id="btn-prev" class="px-6 py-2 rounded-lg font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors border border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                &larr; Previous
+            </button>
+            <button id="btn-check" class="px-8 py-2 rounded-lg font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all neon-glow disabled:opacity-50 disabled:cursor-not-allowed hidden">
+                Check Answers
+            </button>
+            <button id="btn-next" class="px-6 py-2 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-all neon-glow disabled:opacity-50 disabled:cursor-not-allowed">
+                Next &rarr;
+            </button>
+            <button id="btn-submit" class="px-8 py-2 rounded-lg font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all neon-glow hidden">
+                Submit & View Results
+            </button>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Data Structure ---
+        const appData = {
+            activities: [
+                {
+                    id: 'intro',
+                    type: 'form',
+                    title: 'Welcome to Session 3',
+                    content: `
+                        <div class="space-y-6">
+                            <div class="w-full max-w-xl mx-auto h-48 md:h-64 rounded-xl overflow-hidden border border-slate-700 shadow-lg relative bg-slate-900">
+                                <img src="image1.jpg" alt="Session Image" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1200&q=80';">
+                            </div>
+                            <div class="glass-card p-6 rounded-xl space-y-4">
+                                <h2 class="text-xl font-semibold text-cyan-400">Student Registration</h2>
+                                <p class="text-slate-300">Please enter your details to begin the interactive worksheet.</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-400 mb-1">Full Name</label>
+                                        <input type="text" id="input-name" placeholder="Enter your name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-400 mb-1">Date</label>
+                                        <input type="date" id="input-date" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors calendar-white">
+                                    </div>
+                                </div>
+                                <div class="pt-4 text-center md:text-right">
+                                    <button id="btn-start" class="px-8 py-3 rounded-lg font-bold text-white bg-blue-600 hover:bg-blue-500 transition-all neon-glow w-full md:w-auto">
+                                        Start Worksheet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'act1',
+                    type: 'quiz',
+                    title: 'Activity 1: Structure and Written Expression Test',
+                    headerContent: `
+                        <div class="mb-6 space-y-4 text-slate-300">
+                            <p class="font-semibold text-cyan-400">Time: 25 minutes</p>
+                            <p>This section tests your ability to recognize grammar and usage suitable for standard written English. This section is divided into two parts, each with its own directions.</p>
+                            <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                                <h3 class="font-bold text-indigo-400 mb-2">Tactics for Structure</h3>
+                                <ul class="list-disc pl-5 space-y-2 text-sm">
+                                    <li>If the answer choices are short, look them over before you read the sentence. Try to get an idea of what type of problem you are working with.</li>
+                                    <li>Read the sentence, trying to determine which elements are missing. Never choose an answer until you have read the entire sentence; sometimes an answer will seem to fit until you have read the last few words of the sentence.</li>
+                                    <li>Mark your choice immediately if the answer is obvious. If you're not sure, try to eliminate incorrect answers.</li>
+                                    <li>Read the sentence with the remaining answer choices in place of the blank. Choose the option that sounds best.</li>
+                                    <li>If you are still unable to decide on an answer, guess and go on. Lightly mark these items on your answer sheet and come back to them if time permits.</li>
+                                    <li>Go on to the second part of this section (Written Expression) as soon as you've finished Structure. Don't spend so much time working on Structure that you don't have enough time to finish Written Expression.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `,
+                    questions: [
+                        { q: "Martha Graham, __________ of the pioneers of modern dance, didn't begin dancing until she was twenty-one.", options: ["who, as one", "she was", "one", "was one"], a: "C" },
+                        { q: "Tiger moths __________ wings marked with stripes or spots.", options: ["have", "with", "their", "whose"], a: "A" },
+                        { q: "Platinum is harder than copper and is almost as pliable __________.", options: ["gold", "than gold", "as gold", "gold is"], a: "C" },
+                        { q: "Most of Annie Jump Cannon's career as an astronomer involved the observation, classification, and __________.", options: ["she analyzed stars", "the stars' analysis", "stars were analyzed", "analysis of stars"], a: "D" },
+                        { q: "Many communities are dependent on groundwater __________ from wells for their water supply.", options: ["that obtained", "obtained", "is obtained", "obtain it"], a: "B" },
+                        { q: "__________ experimental studies of the aging process, psychologist Ross McFarland determined that people could work productively much longer than had previously been thought.", options: ["In that", "Through", "Since", "Into"], a: "B" },
+                        { q: "__________ often raise funds from the sale of stock.", options: ["For corporations to operate", "The operations of corporations", "Corporations operate by", "To operate, corporations"], a: "D" },
+                        { q: "While all birds are alike in that they have feathers and lay eggs, __________ great differences among them in terms of size, structure, and color.", options: ["there are", "but are", "if there are", "to be"], a: "A" }
+                    ]
+                },
+                {
+                    id: 'act2',
+                    type: 'quiz',
+                    title: 'Activity 2: Written Expression',
+                    headerContent: `
+                        <div class="mb-6 space-y-4 text-slate-300">
+                            <h3 class="font-bold text-indigo-400">Directions:</h3>
+                            <p>The items in this part have four underlined words or phrases, (A), (B), (C) and (D). You must identify the one underlined expression that must be changed for the sentence to be correct.</p>
+                        </div>
+                    `,
+                    questions: [
+                        { q: "There are <u>thousand (A)</u> of <u>different (B)</u> <u>types (C)</u> of <u>roses (D)</u>.", options: ["thousand", "different", "types", "roses"], a: "A" },
+                        { q: "<u>Since 1908 (A)</u> breeders <u>set out to (B)</u> produce chickens that could <u>survive (C)</u> Canada's <u>cold climate (D)</u>.", options: ["Since 1908", "set out to", "survive", "cold climate"], a: "A" },
+                        { q: "From 1865 <u>to (A)</u> 1875, a remarkable <u>various (B)</u> <u>of inventions (C)</u> was <u>produced (D)</u>.", options: ["to", "various", "of inventions", "produced"], a: "B" }, 
+                        { q: "The simplest <u>kind (A)</u> of plant, <u>alike (B)</u> the simplest <u>kind (C)</u> of animal, <u>consists of (D)</u> only one cell.", options: ["kind", "alike", "kind", "consists of"], a: "B" },
+                        { q: "The first <u>recorded (A)</u> use of natural gas to light streetlamps <u>it was (B)</u> <u>in the (C)</u> town of Frederick, New York, <u>in 1825 (D)</u>.", options: ["recorded", "it was", "in the", "in 1825"], a: "B" }, 
+                        { q: "A museum in Denver, Colorado, chronicles <u>black (A)</u> cowboys and <u>his (B)</u> <u>role in the history (C)</u> of the <u>American West (D)</u>.", options: ["black", "his", "role in the history", "American West"], a: "B" }, 
+                        { q: "Bluegrass music is a <u>kind (A)</u> of country music <u>who (B)</u> was <u>pioneered by (C)</u> Bill Monroe of Rosine, <u>Kentucky (D)</u>.", options: ["kind", "who", "pioneered by", "Kentucky"], a: "B" },
+                        { q: "A <u>number of the (A)</u> materials used in <u>manufacturing (B)</u> paint are <u>potential (C)</u> dangerous if <u>mishandled (D)</u>.", options: ["number of the", "manufacturing", "potential", "mishandled"], a: "C" },
+                        { q: "There are <u>several (A)</u> races of giraffes, but <u>there are (B)</u> only <u>one (C)</u> <u>species (D)</u>.", options: ["several", "there are", "one", "species"], a: "B" }
+                    ]
+                },
+                {
+                    id: 'act3',
+                    type: 'info',
+                    title: 'Activity 3: Grammar Theory Reading',
+                    content: `
+                        <div class="glass-card p-6 rounded-xl space-y-6 text-slate-300 leading-relaxed">
+                            <div>
+                                <h3 class="text-xl font-bold text-cyan-400 mb-3">A) Clauses</h3>
+                                <p>All sentences consist of one or more clauses. A simple sentence consists of one clause.</p>
+                                <ul class="list-disc pl-5 my-2 italic text-cyan-200">
+                                    <li>People need vitamins.</li>
+                                    <li>The man took a vitamin pill.</li>
+                                    <li>Judy lives in northern California.</li>
+                                    <li>In the summer, Tom walks to his office.</li>
+                                </ul>
+                                <p class="mt-4">A compound sentence consists of two independent clauses joined by a coordinating conjunction (such as and and but).</p>
+                                <ul class="list-disc pl-5 my-2 italic text-cyan-200">
+                                    <li>The man took a vitamin pill, and he drank a glass of orange juice.</li>
+                                    <li>Judy lives in northern California now, but she was raised in Ohio.</li>
+                                </ul>
+                                <p class="mt-4">A complex sentence consists of an independent clause (called the main clause) and a dependent (subordinate) clause. Subordinate clauses may be adverb clauses, noun clauses, or adjective clauses. In the sentences below, the independent clauses are italicized.</p>
+                                <ul class="list-disc pl-5 my-2">
+                                    <li><em class="text-cyan-200">The man took a vitamin pill</em> because he had a cold. (independent clause + adverb clause)</li>
+                                    <li><em class="text-cyan-200">I didn't realize</em> that Nancy was here. (independent clause + noun clause)</li>
+                                    <li><em class="text-cyan-200">Tom walks to his office</em>, which is located on Broadway, <em class="text-cyan-200">every day during the summer.</em> (independent clause + adjective clause)</li>
+                                </ul>
+                                <p class="mt-4">All three types of subordinate clauses are commonly seen in the Structure part of the test. The emphasis in this chapter, however, is on the basic components of independent clauses.</p>
+                            </div>
+                            
+                            <hr class="border-slate-700">
+                            
+                            <div>
+                                <h3 class="text-xl font-bold text-cyan-400 mb-3">B) Missing Subjects, Verbs, Objects, and Complements</h3>
+                                <p>All clauses have a subject and a verb. Clauses with an action verb often take a direct object as well.</p>
+                                <div class="overflow-x-auto mt-4">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-800 text-indigo-300">
+                                                <th class="p-3 border border-slate-700">Subject</th>
+                                                <th class="p-3 border border-slate-700">Verb</th>
+                                                <th class="p-3 border border-slate-700">Object</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="bg-slate-900/50">
+                                                <td class="p-3 border border-slate-700">People</td>
+                                                <td class="p-3 border border-slate-700">need</td>
+                                                <td class="p-3 border border-slate-700">vitamins.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="mt-4">The verb missing from an independent clause may be a single-word verb (need, was, took, had, walked) or a verb phrase consisting of one or more auxiliary verbs and a main verb (will need, has been, should take, would have had, had walked). The verbs may be active (need, take) or passive (was needed, is taken).</p>
+                                <p class="mt-2">The missing subject and direct object may be a noun (people, vitamins, Tom), a noun phrase (some famous people, a vitamin pill, my friend Tom), or a pronoun. (He, she, it, and they are subject pronouns; him, her, it, and them are object pronouns.)</p>
+                                <p class="mt-2">After the verb to be and certain other non-action verbs, a subject complement is used rather than a direct object. (Subject complements are also known as predicate nominatives and predicate adjectives.)</p>
+                            </div>
+
+                            <hr class="border-slate-700">
+
+                            <div>
+                                <h3 class="text-xl font-bold text-cyan-400 mb-3">C) Clauses with There and It</h3>
+                                <p>Some clauses begin with the introductory words there or it rather than with the subject of the sentence. These introductory words are sometimes called expletives.</p>
+                                <p class="mt-2">The expletive <strong>there</strong> shows that someone or something exists, usually at a particular time or place. These sentences generally follow the pattern <em>there + verb to be + subject</em>:</p>
+                                <ul class="list-disc pl-5 my-2 italic text-cyan-200">
+                                    <li>There are many skyscrapers in New York City.</li>
+                                    <li>There was a good movie on television last night.</li>
+                                </ul>
+                                <p class="mt-4">The expletive <strong>it</strong> is used in a number of different situations and patterns:</p>
+                                <ul class="list-disc pl-5 my-2 text-cyan-200">
+                                    <li><em>It is important to be punctual for appointments.</em> (with the verb to be + adjective + infinitive)</li>
+                                    <li><em>It was in 1959 that Alaska became a state.</em> (with the verb to be + adverbial + noun clause)</li>
+                                    <li><em>It takes a long time to learn a language.</em> (with the verb to take + time phrase + infinitive)</li>
+                                    <li><em>It was David who did most of the work.</em> (with the verb to be + noun + relative clause)</li>
+                                </ul>
+                                <p class="mt-4">It and there, along with the verb and other sentence elements, may be missing from the stem.</p>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'act4',
+                    type: 'quiz',
+                    title: 'Activity 4: Structure Practice',
+                    questions: [
+                        { q: "In the United States, __________ is generally the responsibility of municipal governments.", options: ["for water treatment", "water treatment", "where water treatment", "in which water treatment"], a: "B" },
+                        { q: "Crop rotation __________ of preserving soil fertility.", options: ["it is one method", "one method", "a method is one", "is one method"], a: "D" },
+                        { q: "__________ the dollar as its monetary unit in 1878.", options: ["Canada adopted", "Adopted by Canada,", "It was adopted by Canada", "The Canadian adoption of"], a: "A" },
+                        { q: "__________ almost impossible to capture the beauty of the aurora borealis in photographs.", options: ["Being", "It is", "There is", "Is"], a: "B" },
+                        { q: "Usually, political cartoons __________ on the editorial page of a newspaper.", options: ["appear", "whose appearance", "by appearing", "when they appear"], a: "A" },
+                        { q: "__________ two major art museums, the Fogg and the Sadler.", options: ["Harvard University has", "At Harvard University", "Harvard University, with its", "There at Harvard University"], a: "A" },
+                        { q: "American actress and director Margaret Webster __________ for her production of Shakespearean plays.", options: ["who became famous", "famous as she became", "becoming famous", "became famous"], a: "D" },
+                        { q: "__________ gas tanks connected to welding equipment, one full of oxygen and the other full of acetylene.", options: ["It is two", "Of the two", "There are two", "Two"], a: "C" },
+                        { q: "__________ is more interested in rhythm than in melody is apparent from his compositions.", options: ["That Philip Glass", "Philip Glass, who", "Philip Glass", "Because Philip Glass"], a: "A" },
+                        { q: "Compressed air __________ the power to drive pneumatic tools.", options: ["by providing", "provides", "that provides", "the provision of"], a: "B" },
+                        { q: "__________ by cosmic rays.", options: ["The earth is constantly bombarded", "Bombarded constantly, the earth", "Bombarding the earth constantly", "The earth's constant bombardment"], a: "A" },
+                        { q: "__________ primary colors are red, blue, and yellow.", options: ["There are three", "The three", "Three of them", "That the three"], a: "B" },
+                        { q: "__________ who was elected the first woman mayor of Chicago in 1979.", options: ["It was Jane Byrne", "Jane Byrne", "That Jane Byrne", "When Jane Byrne"], a: "A" },
+                        { q: "Every computer consists of a number of systems __________ together.", options: ["by working", "work", "they work", "that work"], a: "D" },
+                        { q: "On the Moon, __________ air because the Moon's gravitational field is too weak to retain an atmosphere.", options: ["there is no", "where no", "no", "is no"], a: "A" },
+                        { q: "The Glass Mountains of northwestern Oklahoma __________ with flecks of gypsum, which shine in the sunlight.", options: ["they are covered", "covered them", "that are covered", "are covered"], a: "D" },
+                        { q: "In some cases, __________ to decide if an organism is a plant or an animal.", options: ["difficult if", "it is difficult", "the difficulty", "is difficult"], a: "B" },
+                        { q: "The first American novelist to have a major impact on world literature __________.", options: ["who was James Fenimore Cooper", "James Fenimore Cooper was", "it was James Fenimore Cooper", "was James Fenimore Cooper"], a: "D" },
+                        { q: "__________ important railroad tunnel in the United States was cut through the Hoosac Mountains in Massachusetts.", options: ["At first", "It was the first", "The first", "As the first of"], a: "C" },
+                        { q: "Generally, __________ in the valleys and foothills of the Pacific Coast ranges.", options: ["the California poppy grown", "the growth of the California poppy", "the California poppy grows", "growing the California poppy"], a: "C" },
+                        { q: "When bats are at rest, __________ hang upside-down.", options: ["they", "and", "to", "as"], a: "A" },
+                        { q: "__________ that the capital of South Carolina was moved from Charleston to Columbia.", options: ["In 1790 was", "There was in 1790", "In 1790", "It was in 1790"], a: "D" },
+                        { q: "Although not as important as they once were, __________ a major form of transportation in North America.", options: ["there are still railroads", "railroads, which are still", "railroads are still", "railroads still being"], a: "C" },
+                        { q: "The Loop, which is the commercial heart of Chicago, __________ within a rectangular loop of elevated train tracks.", options: ["that is enclosed", "enclosing it", "is enclosed", "enclosed"], a: "C" },
+                        { q: "__________ amino acids that serve as the basic building blocks of all proteins.", options: ["About twenty", "For about twenty of", "About twenty are", "There are about twenty"], a: "D" }
+                    ]
+                },
+                {
+                    id: 'act5',
+                    type: 'info',
+                    title: 'Activity 5: Incomplete Adjective Clauses',
+                    content: `
+                        <div class="glass-card p-6 rounded-xl space-y-6 text-slate-300 leading-relaxed">
+                            <p>As mentioned in the previous lesson, there are three types of dependent clauses, all of which are tested in Structure. Adjective clauses—also called relative clauses—are the most commonly tested of the three. You will see one or two items involving adjective clauses on most tests.</p>
+                            <p>Adjective clauses are a way of joining two sentences. In the joined sentence, the adjective clause modifies (describes) a noun (called the head noun) in another clause of the sentence. It begins with an adjective clause marker.</p>
+                            <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700 italic">
+                                <p>I wanted the book. The book had already been checked out.</p>
+                                <p class="text-cyan-400 font-semibold mt-2">The book <span class="text-indigo-400">which</span> I wanted had already been checked out.</p>
+                            </div>
+                            <p>The adjective clause in this example begins with the marker <strong>which</strong> and modifies the head noun <strong>book</strong>.</p>
+                            <p>Adjective clause markers are relative pronouns such as <strong>who, that, or which</strong> or the relative adverbs <strong>when or where</strong>.</p>
+                            
+                            <div class="overflow-x-auto mt-4">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-800 text-indigo-300">
+                                            <th class="p-3 border border-slate-700">Adjective Clause Marker</th>
+                                            <th class="p-3 border border-slate-700">Use</th>
+                                            <th class="p-3 border border-slate-700">Example</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="align-top">
+                                        <tr class="bg-slate-900/50">
+                                            <td class="p-3 border border-slate-700 font-bold">who</td>
+                                            <td class="p-3 border border-slate-700">Subject (people)</td>
+                                            <td class="p-3 border border-slate-700">A neurologist is a doctor <strong>who</strong> specializes in the nervous system.</td>
+                                        </tr>
+                                        <tr class="bg-slate-800/30">
+                                            <td class="p-3 border border-slate-700 font-bold">whom</td>
+                                            <td class="p-3 border border-slate-700">Object (people)</td>
+                                            <td class="p-3 border border-slate-700">This is the patient <strong>whom</strong> the doctor treated.</td>
+                                        </tr>
+                                        <tr class="bg-slate-900/50">
+                                            <td class="p-3 border border-slate-700 font-bold">whose</td>
+                                            <td class="p-3 border border-slate-700">Possessive (people)</td>
+                                            <td class="p-3 border border-slate-700">Mr. Collins is the man <strong>whose</strong> house I rented.</td>
+                                        </tr>
+                                        <tr class="bg-slate-800/30">
+                                            <td class="p-3 border border-slate-700 font-bold">which</td>
+                                            <td class="p-3 border border-slate-700">Subject/Object (things)</td>
+                                            <td class="p-3 border border-slate-700">That is a topic <strong>which</strong> interests me. <br> That is the topic on <strong>which</strong> I will write.</td>
+                                        </tr>
+                                        <tr class="bg-slate-900/50">
+                                            <td class="p-3 border border-slate-700 font-bold">that</td>
+                                            <td class="p-3 border border-slate-700">Subject/Object (people/things)</td>
+                                            <td class="p-3 border border-slate-700">Art <strong>that</strong> is in public places can be enjoyed by everyone. <br> The painting <strong>that</strong> Ms. Wallace bought was very expensive.</td>
+                                        </tr>
+                                        <tr class="bg-slate-800/30">
+                                            <td class="p-3 border border-slate-700 font-bold">where</td>
+                                            <td class="p-3 border border-slate-700">Adverb (place)</td>
+                                            <td class="p-3 border border-slate-700">Here is the site <strong>where</strong> the bank plans to build its new headquarters.</td>
+                                        </tr>
+                                        <tr class="bg-slate-900/50">
+                                            <td class="p-3 border border-slate-700 font-bold">when</td>
+                                            <td class="p-3 border border-slate-700">Adverb (time)</td>
+                                            <td class="p-3 border border-slate-700">This is the hour <strong>when</strong> the children usually go to bed.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <p class="mt-4">Like all clauses, adjective clauses must have a subject and a verb. In some cases the adjective-clause marker itself is the subject; in some cases, there is another subject.</p>
+                            <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700 italic">
+                                <p>The painting was very expensive. Ms. Wallace bought it.</p>
+                                <p class="text-cyan-400 font-semibold mt-2">The painting <span class="text-indigo-400">which</span> Ms. Wallace bought was very expensive.</p>
+                            </div>
+                            <p>The adjective-clause marker in the joined sentence replaces <em>it</em>, the object of the verb <em>bought</em>. In the joined sentence, the adjective clause keeps the subject—Ms. Wallace—that it had in the original sentence.</p>
+                        </div>
+                    `
+                },
+                {
+                    id: 'act6',
+                    type: 'quiz',
+                    title: 'Activity 6: Grammar Exercises',
+                    questions: [
+                        { q: "Most folk songs are ballads ___________ have simple words and tell simple stories.", options: ["what", "although", "when", "that"], a: "D" },
+                        { q: "After its introduction in 1969, the float process ___________ the world's principal method of manufacturing flat sheets of glass.", options: ["by which it became", "it became", "became", "which became"], a: "C" },
+                        { q: "In 1850, Yale University established Sheffield Scientific School, ___________.", options: ["engineers were educated there", "where engineers were educated", "in which were engineers educated", "where were engineers educated"], a: "B" },
+                        { q: "Many of Louise Nevelson's sculptures consisted of a number of large wooden structures ___________ in complex patterns.", options: ["which she arranged", "she arranged them", "which arranged", "arranged them"], a: "A" },
+                        { q: "In addition to being a naturalist, Stewart E. White was a writer ____________ the struggle for survival on the American frontier.", options: ["whose novels describe", "he describes in his novels", "his novels describe", "who, describing in his novels"], a: "A" },
+                        { q: "Diamonds are often found in rock formations called pipes, ____________ the throats of extinct volcanoes.", options: ["in which they resemble", "which resemble", "there is a resemblance to", "they resemble"], a: "B" },
+                        { q: "Warm-blooded animals, ____________ helped write the Constitution, became the first president of Columbia College in 1787.", options: ["whom he had", "and he had", "who had", "had"], a: "C" },
+                        { q: "Seals appear clumsy on the land, ____________ are able to move short distances faster than most people can run.", options: ["but they", "which they", "they", "which"], a: "A" },
+                        { q: "The instrument panel of a light airplane has at least a dozen instruments ____________.", options: ["the pilot must watch", "what the pilot must watch", "which the pilot must watch them", "such that the pilot must watch them"], a: "A" },
+                        { q: "A keystone species is a species of plants or animals ____________ absence has a major effect on an ecological system.", options: ["that its", "its", "whose", "with its"], a: "C" },
+                        { q: "The size and shape of a nail depend primarily on the function ____________ intended.", options: ["which it is", "for which it is", "which it is for", "for which is"], a: "B" },
+                        { q: "In geometry, a tangent is a straight line ____________ a curve at only one point.", options: ["it touches", "whose touching", "its touching", "that touches"], a: "D" },
+                        { q: "It was the ragtime pianist Scott Joplin ____________ the \"Maple Leaf Rag,\" perhaps the best known of all ragtime tunes.", options: ["wrote", "the writer of", "who wrote", "writing"], a: "C" },
+                        { q: "There are over 2,000 varieties of snakes, ____________ are harmless to humans.", options: ["mostly they", "most of them", "most of which", "which most"], a: "C" },
+                        { q: "Smokejumpers are ____________ descend into remote areas by parachute to fight forest fires.", options: ["firefighters", "when firefighters", "who, as firefighters", "firefighters who"], a: "D" },
+                        { q: "Charlotte Gilman's best known book ____________ she urges women to become financially independent.", options: ["is Women and Economics, in which", "Women and Economics, in which", "is Women and Economics, which", "Women and Economics, which"], a: "A" }
+                    ]
+                },
+                {
+                    id: 'results',
+                    type: 'results',
+                    title: 'Session Results & Analysis'
+                }
+            ]
+        };
+
+        // --- State ---
+        let currentIndex = 0;
+        const userState = {
+            name: '',
+            date: '',
+            answers: {},      // activityId_qIndex -> "A", "B", etc.
+            checked: {},      // activityId -> boolean
+            scores: {}        // activityId -> { correct, total }
+        };
+
+        // --- Elements ---
+        const container = document.getElementById('app-container');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnCheck = document.getElementById('btn-check');
+        const btnSubmit = document.getElementById('btn-submit');
+        const controlsFooter = document.getElementById('controls-footer');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+
+        // --- Initialization ---
+        function initApp() {
+            renderCurrentActivity();
+            
+            // Event Listeners
+            btnPrev.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    renderCurrentActivity();
+                }
+            });
+
+            btnNext.addEventListener('click', () => {
+                if (currentIndex < appData.activities.length - 1) {
+                    currentIndex++;
+                    renderCurrentActivity();
+                }
+            });
+
+            btnCheck.addEventListener('click', checkCurrentAnswers);
+            btnSubmit.addEventListener('click', () => {
+                currentIndex = appData.activities.length - 1; // Go to results
+                renderCurrentActivity();
+            });
+            
+            // Delegate events for dynamically created inputs
+            container.addEventListener('click', (e) => {
+                if(e.target.id === 'btn-start') {
+                    const nameInput = document.getElementById('input-name').value.trim();
+                    const dateInput = document.getElementById('input-date').value;
+                    
+                    if(!nameInput || !dateInput) {
+                        alert("Please enter your name and select a date to begin."); // Simulated modal replacement
+                        return;
+                    }
+                    
+                    userState.name = nameInput;
+                    userState.date = dateInput;
+                    
+                    document.getElementById('user-info-bar').classList.remove('hidden');
+                    document.getElementById('display-name').innerText = userState.name;
+                    document.getElementById('display-date').innerText = userState.date;
+                    progressContainer.classList.remove('hidden');
+                    controlsFooter.classList.remove('hidden');
+                    
+                    currentIndex++;
+                    renderCurrentActivity();
+                }
+            });
+        }
+
+        // --- Rendering ---
+        function renderCurrentActivity() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const activity = appData.activities[currentIndex];
+            
+            // Update Progress
+            const progress = (currentIndex / (appData.activities.length - 1)) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Update Navigation Buttons
+            btnPrev.disabled = currentIndex === 1; // Disabled on first real activity
+            if (currentIndex === 0) {
+                controlsFooter.classList.add('hidden');
+            } else if (currentIndex === appData.activities.length - 1) {
+                controlsFooter.classList.add('hidden'); // Hide footer on results
+            } else {
+                controlsFooter.classList.remove('hidden');
+            }
+
+            btnNext.classList.toggle('hidden', currentIndex >= appData.activities.length - 2);
+            btnSubmit.classList.toggle('hidden', currentIndex !== appData.activities.length - 2);
+
+            // Handle Check Answers Button Visibility
+            if (activity.type === 'quiz') {
+                if (userState.checked[activity.id]) {
+                    btnCheck.classList.add('hidden');
+                } else {
+                    btnCheck.classList.remove('hidden');
+                }
+            } else {
+                btnCheck.classList.add('hidden');
+            }
+
+            // Generate HTML
+            let html = `<h2 class="text-2xl md:text-3xl font-bold text-cyan-400 mb-6 pb-2 border-b border-slate-700">${activity.title}</h2>`;
+            
+            if (activity.type === 'form' || activity.type === 'info') {
+                html += activity.content;
+            } else if (activity.type === 'quiz') {
+                if (activity.headerContent) html += activity.headerContent;
+                
+                html += `<div class="space-y-8">`;
+                activity.questions.forEach((qObj, qIdx) => {
+                    const qId = `${activity.id}_${qIdx}`;
+                    const isChecked = userState.checked[activity.id];
+                    const selectedAns = userState.answers[qId];
+                    const correctAns = qObj.a;
+                    
+                    html += `
+                        <div class="glass-card p-6 rounded-xl relative" id="qdiv_${qId}">
+                            <p class="text-lg font-medium text-slate-200 mb-4"><span class="text-cyan-500 font-bold mr-2">${qIdx + 1}.</span> ${qObj.q}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    `;
+                    
+                    const letters = ['A', 'B', 'C', 'D'];
+                    qObj.options.forEach((optText, optIdx) => {
+                        const letter = letters[optIdx];
+                        const isSelected = selectedAns === letter;
+                        const isCorrectOption = correctAns === letter;
+                        
+                        let labelClasses = "block w-full cursor-pointer rounded-lg border border-slate-700 bg-slate-800/50 p-4 transition-all hover:bg-slate-700";
+                        
+                        if (isChecked) {
+                            labelClasses = "block w-full rounded-lg border p-4 transition-all ";
+                            if (isCorrectOption) {
+                                labelClasses += "correct-answer";
+                            } else if (isSelected && !isCorrectOption) {
+                                labelClasses += "incorrect-answer";
+                            } else {
+                                labelClasses += "border-slate-700 bg-slate-800/20 opacity-50";
+                            }
+                        }
+
+                        html += `
+                            <div class="relative">
+                                <input type="radio" name="${activity.id}_q${qIdx}" id="opt_${qId}_${letter}" value="${letter}" class="peer sr-only radio-custom" 
+                                    onchange="saveAnswer('${activity.id}', '${qId}', '${letter}')"
+                                    ${isSelected ? 'checked' : ''} 
+                                    ${isChecked ? 'disabled' : ''}>
+                                <label for="opt_${qId}_${letter}" class="${labelClasses}">
+                                    <div class="flex items-center">
+                                        <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-500 bg-slate-800 text-sm font-bold text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white mr-4 shrink-0">
+                                            ${letter}
+                                        </div>
+                                        <span class="text-slate-300">${optText}</span>
+                                    </div>
+                                </label>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `</div>`;
+                    
+                    // Show result icon if checked
+                    if (isChecked) {
+                        if (selectedAns === correctAns) {
+                            html += `<div class="absolute top-4 right-4 text-green-400 font-bold flex items-center"><svg class="w-6 h-6 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Correct</div>`;
+                        } else {
+                            html += `<div class="absolute top-4 right-4 text-red-400 font-bold flex items-center"><svg class="w-6 h-6 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Incorrect</div>`;
+                        }
+                    }
+                    
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            } else if (activity.type === 'results') {
+                html += generateResultsView();
+            }
+
+            container.innerHTML = html;
+            
+            // Initialize charts if on results page
+            if (activity.type === 'results') {
+                initCharts();
+            }
+        }
+
+        // --- Data Handling ---
+        window.saveAnswer = function(actId, qId, val) {
+            userState.answers[qId] = val;
+        }
+
+        function checkCurrentAnswers() {
+            const activity = appData.activities[currentIndex];
+            if (activity.type !== 'quiz') return;
+
+            let correctCount = 0;
+            let answeredCount = 0;
+
+            // Verify all answered
+            activity.questions.forEach((qObj, qIdx) => {
+                const qId = `${activity.id}_${qIdx}`;
+                if (userState.answers[qId]) answeredCount++;
+            });
+
+            if (answeredCount < activity.questions.length) {
+                // Custom visually appealing message container
+                const alertDiv = document.createElement('div');
+                alertDiv.className = "fixed top-20 left-1/2 transform -translate-x-1/2 bg-rose-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-bounce";
+                alertDiv.innerText = "Please answer all questions before checking!";
+                document.body.appendChild(alertDiv);
+                setTimeout(() => alertDiv.remove(), 3000);
+                return;
+            }
+
+            activity.questions.forEach((qObj, qIdx) => {
+                const qId = `${activity.id}_${qIdx}`;
+                if (userState.answers[qId] === qObj.a) {
+                    correctCount++;
+                }
+            });
+
+            userState.scores[activity.id] = {
+                correct: correctCount,
+                total: activity.questions.length,
+                percentage: (correctCount / activity.questions.length) * 100
+            };
+            userState.checked[activity.id] = true;
+            
+            renderCurrentActivity(); // Re-render to show checked state
+        }
+
+        // --- Results & Recommendations ---
+        function generateResultsView() {
+            // Auto-check any un-checked activities silently
+            appData.activities.forEach(act => {
+                if (act.type === 'quiz' && !userState.checked[act.id]) {
+                    let correctCount = 0;
+                    act.questions.forEach((qObj, qIdx) => {
+                        const qId = `${act.id}_${qIdx}`;
+                        if (userState.answers[qId] === qObj.a) correctCount++;
+                    });
+                    userState.scores[act.id] = {
+                        correct: correctCount,
+                        total: act.questions.length,
+                        percentage: (correctCount / act.questions.length) * 100
+                    };
+                }
+            });
+
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+            for (const key in userState.scores) {
+                totalCorrect += userState.scores[key].correct;
+                totalQuestions += userState.scores[key].total;
+            }
+            const overallPercentage = Math.round((totalCorrect / totalQuestions) * 100) || 0;
+
+            const recommendations = generateRecommendations();
+
+            return `
+                <div class="space-y-8 pb-10">
+                    <!-- Dashboard Header -->
+                    <div class="glass-card p-8 rounded-2xl flex flex-col md:flex-row items-center justify-between text-center md:text-left gap-6 border-t-4 border-t-cyan-500">
+                        <div>
+                            <h3 class="text-3xl font-bold text-white mb-2">Final Report: <span class="text-cyan-400">${userState.name}</span></h3>
+                            <p class="text-slate-300 text-lg">Date: ${userState.date}</p>
+                            <p class="text-slate-400 mt-2">Overall Performance Assessment based on TOEFL Session 3.</p>
+                        </div>
+                        <div class="relative w-32 h-32 flex-shrink-0">
+                            <canvas id="overallChart"></canvas>
+                            <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                <span class="text-2xl font-bold text-white">${overallPercentage}%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown & Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="glass-card p-6 rounded-xl">
+                            <h4 class="text-xl font-bold text-indigo-400 mb-4 border-b border-slate-700 pb-2">Activity Breakdown</h4>
+                            <div class="h-64">
+                                <canvas id="breakdownChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-xl flex flex-col justify-center">
+                            <h4 class="text-xl font-bold text-emerald-400 mb-4 border-b border-slate-700 pb-2">Score Summary</h4>
+                            <div class="space-y-4">
+                                ${Object.keys(userState.scores).map(actId => {
+                                    const score = userState.scores[actId];
+                                    const title = appData.activities.find(a => a.id === actId).title;
+                                    let colorClass = score.percentage >= 80 ? 'text-emerald-400' : (score.percentage >= 60 ? 'text-yellow-400' : 'text-rose-400');
+                                    return `
+                                    <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                                        <span class="text-slate-300 font-medium truncate pr-4">${title}</span>
+                                        <span class="font-bold ${colorClass}">${score.correct} / ${score.total}</span>
+                                    </div>
+                                    `;
+                                }).join('')}
+                                <div class="flex justify-between items-center bg-slate-700/50 p-4 rounded-lg border border-slate-600 mt-4">
+                                    <span class="text-white font-bold text-lg">Total Score</span>
+                                    <span class="font-bold text-cyan-400 text-xl">${totalCorrect} / ${totalQuestions}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Specific Recommendations -->
+                    <div class="glass-card p-6 md:p-8 rounded-xl border-t-4 border-t-indigo-500">
+                        <h4 class="text-2xl font-bold text-indigo-400 mb-6 flex items-center">
+                            <svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            8 Specific Recommendations for Improvement
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${recommendations.map((rec, i) => `
+                                <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700 flex items-start shadow-sm transition-transform hover:-translate-y-1">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-900 text-indigo-300 flex items-center justify-center font-bold mr-3 border border-indigo-700">
+                                        ${i + 1}
+                                    </div>
+                                    <p class="text-slate-300 text-sm leading-relaxed">${rec}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="text-center pt-6">
+                        <button onclick="location.reload()" class="px-8 py-3 rounded-lg font-bold text-white bg-slate-700 hover:bg-slate-600 transition-all border border-slate-500">
+                            Start New Session
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initCharts() {
+            // Colors
+            const cyan = '#22d3ee';
+            const indigo = '#818cf8';
+            const emerald = '#34d399';
+            const darkBg = 'rgba(30, 41, 59, 0.5)';
+
+            // Prepare Data for overall doughnut chart
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+            const labels = [];
+            const dataPercents = [];
+
+            for (const key in userState.scores) {
+                totalCorrect += userState.scores[key].correct;
+                totalQuestions += userState.scores[key].total;
+                const title = appData.activities.find(a => a.id === key).title.replace('Activity ', 'Act ');
+                labels.push(title);
+                dataPercents.push(userState.scores[key].percentage);
+            }
+            const overallPercentage = Math.round((totalCorrect / totalQuestions) * 100) || 0;
+
+            // Overall Doughnut Chart
+            const ctxOverall = document.getElementById('overallChart').getContext('2d');
+            new Chart(ctxOverall, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [overallPercentage, 100 - overallPercentage],
+                        backgroundColor: [cyan, darkBg],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                }
+            });
+
+            // Breakdown Bar Chart
+            const ctxBreakdown = document.getElementById('breakdownChart').getContext('2d');
+            new Chart(ctxBreakdown, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Score (%)',
+                        data: dataPercents,
+                        backgroundColor: [
+                            'rgba(34, 211, 238, 0.7)',
+                            'rgba(129, 140, 248, 0.7)',
+                            'rgba(52, 211, 153, 0.7)',
+                            'rgba(192, 132, 252, 0.7)'
+                        ],
+                        borderColor: [cyan, indigo, emerald, '#c084fc'],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(51, 65, 85, 0.5)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: {size: 10} }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function generateRecommendations() {
+            // Analyze scores to provide customized recommendations
+            const scores = userState.scores;
+            const weakAreas = [];
+            
+            if (scores['act1'] && scores['act1'].percentage < 75) weakAreas.push('act1');
+            if (scores['act2'] && scores['act2'].percentage < 75) weakAreas.push('act2');
+            if (scores['act4'] && scores['act4'].percentage < 75) weakAreas.push('act4');
+            if (scores['act6'] && scores['act6'].percentage < 75) weakAreas.push('act6');
+
+            // Pool of recommendations
+            const recPool = {
+                act1: [
+                    "Focus on identifying the missing functional component in a sentence (Subject, Verb, Object, or Complement) before looking at the options.",
+                    "Review clauses with 'There' and 'It'. Remember that these expletives function as dummy subjects and alter the standard noun-verb structure."
+                ],
+                act2: [
+                    "Practice Error Recognition by reading the sentence ignoring the underlined words first, to get a feel for the intended meaning.",
+                    "Pay close attention to subject-verb agreement and singular/plural noun mismatches, which are common traps in Written Expression."
+                ],
+                act4: [
+                    "Strengthen your understanding of compound and complex sentence structures, ensuring you can quickly spot coordinating conjunctions.",
+                    "Be careful with introductory adverb clauses; always ensure the main clause that follows has a clear subject and verb."
+                ],
+                act6: [
+                    "Review relative pronouns (who, whom, whose, which, that) and their specific grammatical roles within Adjective Clauses.",
+                    "Practice recognizing when an adjective clause marker functions as the subject versus the object within its own dependent clause."
+                ],
+                general: [
+                    "Time Management: Do not spend more than 40 seconds on a single Structure question. If unsure, guess and move on.",
+                    "Build a habit of eliminating obviously wrong answers first; usually, two options contain glaring grammatical errors.",
+                    "Read more academic texts to develop an intuitive ear for standard formal written English.",
+                    "Keep a log of the specific types of grammar rules you consistently miss (e.g., prepositions, verb tenses) and target those.",
+                    "Always read the entire sentence to the period. Sometimes an option seems correct until the final phrase changes the context.",
+                    "Familiarize yourself with parallel structures, especially in lists or comparisons (e.g., 'not only... but also').",
+                    "Double-check that every independent clause has exactly one main subject and one main conjugated verb.",
+                    "Practice identifying redundant words or phrases. TOEFL questions often test your ability to spot unnecessary repetition."
+                ]
+            };
+
+            let finalRecs = [];
+            
+            // Add specific recommendations based on weak areas
+            weakAreas.forEach(area => {
+                if(recPool[area]) {
+                    finalRecs.push(...recPool[area]);
+                }
+            });
+
+            // Fill the rest with general recommendations to ensure exactly 8
+            let generalIndex = 0;
+            while(finalRecs.length < 8 && generalIndex < recPool.general.length) {
+                finalRecs.push(recPool.general[generalIndex]);
+                generalIndex++;
+            }
+
+            return finalRecs.slice(0, 8);
+        }
+
+        // Start App
+        window.onload = initApp;
+    </script>
+</body>
+</html>
